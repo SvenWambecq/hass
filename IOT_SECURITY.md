@@ -152,36 +152,141 @@ If remote control is enabled, attacker could:
 └── Access 3+ years of data
 ```
 
-### Recommended Defense: Disable Cloud Remote Control (If Possible)
+### ⚠️ CRITICAL: SEMS+ is Chinese Cloud Infrastructure
 
-**Option 1 (Best Security):** Disable SEMS+ from controlling inverter
+**Geographic Risk:**
+- SEMS+ operated by GoodWe (China-based company)
+- Servers likely located in China
+- Subject to Chinese data access laws
+- Chinese government can demand access to all data
+
+**Data Privacy Concern:**
+Your inverter sends to Chinese servers:
 ```
-Steps (if available in settings):
-1. Login to semsplus.goodwe.com
-2. Go to Inverter Settings → Security/Permissions
-3. Look for: "Allow Remote Control" or "Enable Parameter Changes"
-4. DISABLE this setting
-5. This prevents cloud from sending control commands to inverter
-6. You can still monitor via cloud (read-only)
+✅ Real-time power production/consumption
+✅ Battery charge/discharge cycles
+✅ Energy usage patterns (reveals when home occupied)
+✅ System configuration/settings
+✅ Historical data (months/years)
+✅ Account credentials
+✅ Device serial numbers
+✅ Login IP addresses
 ```
 
-**Option 2 (Good Security):** Restrict SEMS+ Account to Read-Only
+**Compliance Issue:**
+- ❌ Not GDPR compliant (European data protection law)
+- ❌ Falls under Chinese data access laws
+- ❌ No equivalent to European privacy protection
+- ❌ Foreign intelligence access possible
+
+---
+
+### ⭐ RECOMMENDED: Block SEMS+ Entirely, Use Home Assistant Only
+
+**Best Security Approach:**
+
 ```
-If available, request GoodWe to:
-- Set account to monitoring-only mode
-- Remove ability to change parameters
-- Only allow viewing data, not sending commands
+┌─────────────────────────────────────┐
+│   GoodWe Inverter (GW5048D-ES)     │
+├─────────────────────────────────────┤
+│  ✅ Local UDP to Home Assistant      │
+│  ✅ Battery data stays at home       │
+│  ✅ No cloud access needed           │
+│  ❌ Internet access BLOCKED          │
+│  ❌ Cannot reach SEMS+               │
+└─────────────────────────────────────┘
+         ↓ (Local network only)
+┌─────────────────────────────────────┐
+│   Home Assistant (Your RPi)         │
+├─────────────────────────────────────┤
+│  ✅ Full inverter control locally    │
+│  ✅ All data encrypted (HTTPS)       │
+│  ✅ MFA protected                    │
+│  ✅ Data stays in Belgium            │
+│  ✅ You own your data                │
+│  ✅ Open source (auditable)          │
+└─────────────────────────────────────┘
 ```
 
-**Option 3 (Network Isolation):** Block Inverter from Reaching Cloud
+**Benefits of Blocking SEMS+:**
+- ✅ Home data stays in Belgium (not China)
+- ✅ Maximum privacy protection
+- ✅ Cannot be remotely controlled via cloud
+- ✅ No Chinese government data access
+- ✅ Better security (fewer attack vectors)
+- ✅ Full control via Home Assistant
+
+**Downside:**
+- ❌ Lose SEMS+ remote monitoring (but HA replaces this)
+- ❌ Lose SEMS+ mobile app (but HA app exists)
+- ❌ Cannot use SEMS+ for parameter changes (use HA instead)
+
+---
+
+### How to Block Inverter from SEMS+
+
+**Method 1: Firewall Rule on Proximus Modem (RECOMMENDED)**
+
+```bash
+1. Login to 192.168.1.1 (Proximus modem)
+2. Go to: Firewall → Rules or Access Control
+3. Find your inverter IP (likely 192.168.68.x)
+4. Create rule:
+   - Device: GW5048D-ES (or by IP)
+   - Direction: Outbound
+   - Action: BLOCK all internet
+   - Allow: Local LAN only (192.168.x.x)
+5. Save and apply
+6. Verify: Inverter can reach HA, cannot reach internet
 ```
-On your modem/router firewall:
-1. Allow inverter UDP to HA (local) ✅
-2. BLOCK inverter from reaching internet ❌
-3. This prevents cloud commands reaching inverter
-4. Downside: Can't get cloud monitoring via SEMS+
-5. Upside: Maximum security
+
+**Method 2: Network Isolation via Separate WiFi**
+
+```bash
+1. Create separate "Inverter" WiFi on modem
+2. Connect GW5048D-ES to this WiFi only
+3. In modem settings: Block this WiFi from internet access
+4. Allow only local LAN communication
 ```
+
+**Method 3: Physical Isolation (If WiFi Dongle Removable)**
+
+```bash
+1. Remove WiFi module from inverter (if possible)
+2. Connect via Ethernet cable to LAN port only
+3. Verify: HA can communicate, no internet access
+```
+
+**Verification:**
+
+After blocking, from inverter location try:
+```bash
+# This should FAIL (no internet):
+ping 8.8.8.8
+
+# This should SUCCEED (local network):
+ping 192.168.68.102  (your HA RPi)
+```
+
+---
+
+### If Firmware Update Needed
+
+**Only if critical security patch available:**
+
+```
+1. Temporarily allow SEMS+ access
+2. Update firmware via semsplus.goodwe.com
+3. Wait for completion (5-10 minutes)
+4. Immediately re-block internet access
+5. Verify blocking is working again
+```
+
+**Do NOT update just because new version exists.**
+Firmware from Chinese SEMS+ could be compromised. Only update for:
+- Critical security vulnerabilities
+- Safety-critical bug fixes
+- Required grid compliance updates
 
 ---
 
@@ -276,9 +381,9 @@ Home WiFi (Trusted)               Guest/IoT WiFi (Untrusted)
 
 | Device | Type | Risk Level | Action |
 |--------|------|-----------|--------|
-| **GoodWe Inverter** | Cloud-capable but local-only via HA | 🟠 MEDIUM | Disable SEMS+ remote control or block cloud access |
+| **GoodWe Inverter** | Cloud-capable hybrid + Chinese SEMS+ | 🔴 HIGH | **Block internet access** → use HA only |
 | **Roborock Vacuum** | Cloud-dependent | 🟠 MEDIUM-HIGH | **ISOLATE to separate WiFi** |
-| **Home Assistant** | Your hub | 🟢 LOW | Protect with HTTPS + MFA (done ✅) |
+| **Home Assistant** | Your secure hub | 🟢 LOW | Protect with HTTPS + MFA (done ✅) |
 
 ---
 
