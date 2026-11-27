@@ -61,6 +61,13 @@ input_select:
       - auto
       - High humidity
     initial: auto
+  slim_stopcontact_control_mode:
+    name: Slim stopcontact control mode
+    options:
+      - "Off"
+      - "On"
+      - "Auto"
+    initial: "Auto"
 
 homeassistant:
   external_url: https://sveneniris.duckdns.org

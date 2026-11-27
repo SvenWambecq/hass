@@ -27,9 +27,22 @@ views:
           battery_charge: sensor.battery_state_of_charge
           solar: sensor.pv_power
           grid: sensor.on_grid_export_power
-          individual_loads:
-            - entity: sensor.slim_stopcontact_huidig_gebruik
-              name: Slim stopcontact
+      - type: gauge
+        entity: sensor.slim_stopcontact_huidig_gebruik
+        name: Slim stopcontact
+        unit: W
+        needle: true
+        min: 0
+        max: 3600
+      - type: entities
+        title: Slim stopcontact Control
+        entities:
+          - entity: input_select.slim_stopcontact_control_mode
+            name: Control Mode
+          - entity: switch.slim_stopcontact
+            name: Power Switch
+          - entity: sensor.on_grid_export_power
+            name: Grid Export Power
       - type: custom:apexcharts-card
         header:
           show: true

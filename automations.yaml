@@ -146,3 +146,75 @@
             states('input_number.demand_peak_two_months_ago') | float(0)
           ] | max }}
   mode: queued
+
+- alias: Slim stopcontact - Turn On (High Grid Export)
+  description: Turn on slim stopcontact when grid export exceeds 1500W for 2 minutes
+  trigger:
+    - platform: numeric_state
+      entity_id: sensor.on_grid_export_power
+      above: 1500
+      for:
+        minutes: 2
+  condition:
+    - condition: state
+      entity_id: input_select.slim_stopcontact_control_mode
+      state: "Auto"
+    - condition: state
+      entity_id: switch.slim_stopcontact
+      state: "off"
+  action:
+    - service: switch.turn_on
+      target:
+        entity_id: switch.slim_stopcontact
+  mode: single
+
+- alias: Slim stopcontact - Turn Off (Low Grid Export - Start Timer)
+  description: Start timer when grid export drops below 1500W
+  trigger:
+    - platform: numeric_state
+      entity_id: sensor.on_grid_export_power
+      below: 1500
+  condition:
+    - condition: state
+      entity_id: input_select.slim_stopcontact_control_mode
+      state: "Auto"
+    - condition: state
+      entity_id: switch.slim_stopcontact
+      state: "on"
+  action:
+    - wait_template: "{{ states('sensor.on_grid_export_power') | float(0) > 1500 or now() - trigger.fired_at > timedelta(minutes=2) }}"
+      timeout: "00:02:30"
+    - condition: state
+      entity_id: input_select.slim_stopcontact_control_mode
+      state: "Auto"
+    - condition: numeric_state
+      entity_id: sensor.on_grid_export_power
+      below: 1500
+    - service: switch.turn_off
+      target:
+        entity_id: switch.slim_stopcontact
+  mode: single
+
+- alias: Slim stopcontact - Manual Override On
+  description: Turn on slim stopcontact when mode is set to On
+  trigger:
+    - platform: state
+      entity_id: input_select.slim_stopcontact_control_mode
+      to: "On"
+  action:
+    - service: switch.turn_on
+      target:
+        entity_id: switch.slim_stopcontact
+  mode: single
+
+- alias: Slim stopcontact - Manual Override Off
+  description: Turn off slim stopcontact when mode is set to Off
+  trigger:
+    - platform: state
+      entity_id: input_select.slim_stopcontact_control_mode
+      to: "Off"
+  action:
+    - service: switch.turn_off
+      target:
+        entity_id: switch.slim_stopcontact
+  mode: single
