@@ -27,6 +27,9 @@ views:
           battery_charge: sensor.battery_state_of_charge
           solar: sensor.pv_power
           grid: sensor.on_grid_export_power
+          individual_loads:
+            - entity: sensor.slim_stopcontact_huidig_gebruik
+              name: Slim stopcontact
       - type: custom:apexcharts-card
         header:
           show: true
@@ -91,6 +94,14 @@ views:
             group_by:
               func: avg
               duration: 2min
+          - entity: sensor.slim_stopcontact_huidig_gebruik
+            name: Slim stopcontact
+            yaxis_id: power
+            curve: smooth
+            stroke_width: 1.5
+            group_by:
+              func: avg
+              duration: 2min
           - entity: sensor.battery_state_of_charge
             name: SoC
             yaxis_id: soc
@@ -99,63 +110,6 @@ views:
             group_by:
               func: avg
               duration: 5min
-      - type: custom:plotly-graph
-        title: Power (Plotly)
-        hours_to_show: 24
-        refresh_interval: 120
-        disable_pinch_to_zoom: true
-        config:
-          scrollZoom: false
-        entities:
-          - entity: sensor.pv_power
-            name: PV
-            yaxis: y
-          - entity: sensor.battery_power
-            name: Battery
-            yaxis: y
-          - entity: sensor.on_grid_export_power
-            name: Grid
-            yaxis: y
-          - entity: sensor.house_consumption
-            name: Consumption
-            yaxis: y
-          - entity: sensor.battery_state_of_charge
-            name: SoC
-            yaxis: y2
-        layout:
-          height: 360
-          dragmode: pan
-          xaxis:
-            rangeselector:
-              buttons:
-                - count: 1
-                  label: 1h
-                  step: hour
-                  stepmode: backward
-                - count: 3
-                  label: 3h
-                  step: hour
-                  stepmode: backward
-                - count: 6
-                  label: 6h
-                  step: hour
-                  stepmode: backward
-                - count: 12
-                  label: 12h
-                  step: hour
-                  stepmode: backward
-                - count: 1
-                  label: 24h
-                  step: day
-                  stepmode: backward
-          yaxis:
-            range: [-3000, 6000]
-            fixedrange: true
-          yaxis2:
-            overlaying: y
-            side: right
-            range: [0, 100]
-            fixedrange: true
       - type: gauge
         entity: sensor.current_average_demand
         name: Capaciteit
