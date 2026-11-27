@@ -148,11 +148,11 @@
   mode: queued
 
 - alias: Slim stopcontact - Turn On (High Grid Export)
-  description: Turn on slim stopcontact when grid export exceeds 1500W for 2 minutes
+  description: Turn on slim stopcontact when grid export exceeds 1250W for 2 minutes
   trigger:
     - platform: numeric_state
       entity_id: sensor.on_grid_export_power
-      above: 1500
+      above: 1250
       for:
         minutes: 2
   condition:
@@ -169,11 +169,11 @@
   mode: single
 
 - alias: Slim stopcontact - Turn Off (Low Grid Export - Start Timer)
-  description: Start timer when grid export drops below 1500W
+  description: Start timer when grid export drops below 1250W
   trigger:
     - platform: numeric_state
       entity_id: sensor.on_grid_export_power
-      below: 1500
+      below: 1250
   condition:
     - condition: state
       entity_id: input_select.slim_stopcontact_control_mode
@@ -182,14 +182,14 @@
       entity_id: switch.slim_stopcontact
       state: "on"
   action:
-    - wait_template: "{{ states('sensor.on_grid_export_power') | float(0) > 1500 or now() - trigger.fired_at > timedelta(minutes=2) }}"
+    - wait_template: "{{ states('sensor.on_grid_export_power') | float(0) > 1250 or now() - trigger.fired_at > timedelta(minutes=2) }}"
       timeout: "00:02:30"
     - condition: state
       entity_id: input_select.slim_stopcontact_control_mode
       state: "Auto"
     - condition: numeric_state
       entity_id: sensor.on_grid_export_power
-      below: 1500
+      below: 1250
     - service: switch.turn_off
       target:
         entity_id: switch.slim_stopcontact
