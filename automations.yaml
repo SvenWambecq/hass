@@ -169,6 +169,7 @@
   mode: single
 
 - alias: Slim stopcontact - Turn Off (Low Grid Export - Start Timer)
+  id: slim_stopcontact_turn_off_grid_import_or_battery_discharge
   description: Turn off when grid import or battery discharge exceeds 50W for 2 minutes
   trigger:
     - platform: numeric_state
