@@ -67,7 +67,6 @@ input_select:
       - "Off"
       - "On"
       - "Auto"
-    initial: "Auto"
 
 homeassistant:
   external_url: https://sveneniris.duckdns.org
@@ -115,6 +114,24 @@ http:
 #   ssl_key: /etc/letsencrypt/live/sveneniris.duckdns.org/privkey.pem
 
 template:
+  - binary_sensor:
+      - name: "Slim stopcontact auto shutoff"
+        unique_id: slim_stopcontact_auto_shutoff
+        default_entity_id: binary_sensor.slim_stopcontact_auto_shutoff
+        availability: >-
+          {{ is_number(states('sensor.on_grid_export_power')) or
+             is_number(states('sensor.battery_power')) }}
+        state: >-
+          {{ is_state('input_select.slim_stopcontact_control_mode', 'Auto') and
+             is_state('switch.slim_stopcontact', 'on') and (
+               (is_number(states('sensor.on_grid_export_power')) and
+                states('sensor.on_grid_export_power') | float < -50) or
+               (is_number(states('sensor.battery_power')) and
+                states('sensor.battery_power') | float > 50)
+             ) }}
+        delay_on:
+          minutes: 2
+
   - sensor:
       - name: "Sluispark humidity statistics"
         unique_id: sluispark_humidity_statistics

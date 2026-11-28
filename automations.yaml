@@ -168,19 +168,23 @@
         entity_id: switch.slim_stopcontact
   mode: single
 
-- alias: Slim stopcontact - Turn Off (Low Grid Export - Start Timer)
+- alias: Slim stopcontact - Turn Off (Grid Import or Battery Discharge)
   id: slim_stopcontact_turn_off_grid_import_or_battery_discharge
-  description: Turn off when grid import or battery discharge exceeds 50W for 2 minutes
+  description: >-
+    In Auto mode, turn off when grid import or battery discharge exceeds 50W
+    continuously for 2 minutes. Manual On is not affected.
   trigger:
-    - platform: numeric_state
-      entity_id: sensor.on_grid_export_power
-      below: -50
-      for: "00:02:00"
-    - platform: numeric_state
-      entity_id: sensor.battery_power
-      above: 50
-      for: "00:02:00"
+    - platform: state
+      entity_id: binary_sensor.slim_stopcontact_auto_shutoff
+      to: "on"
+    - platform: homeassistant
+      event: start
+    - platform: event
+      event_type: automation_reloaded
   condition:
+    - condition: state
+      entity_id: binary_sensor.slim_stopcontact_auto_shutoff
+      state: "on"
     - condition: state
       entity_id: input_select.slim_stopcontact_control_mode
       state: "Auto"
