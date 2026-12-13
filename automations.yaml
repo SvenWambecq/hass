@@ -220,3 +220,78 @@
       target:
         entity_id: switch.slim_stopcontact
   mode: single
+
+- alias: Battery buffer - Manage charging
+  id: battery_buffer_manage_charging
+  description: >-
+    Force charge in quiet, low-solar periods between 40% and 50% battery SoC.
+  trigger:
+    - platform: state
+      entity_id:
+        - input_boolean.battery_buffer_enabled
+        - binary_sensor.battery_buffer_inputs_safe
+        - binary_sensor.battery_buffer_low_grid_import
+        - binary_sensor.battery_buffer_high_grid_import
+        - sensor.battery_state_of_charge
+        - select.inverter_operation_mode
+    - platform: homeassistant
+      event: start
+      id: reconcile
+    - platform: event
+      event_type: automation_reloaded
+      id: reconcile
+    - platform: time_pattern
+      minutes: "/1"
+      id: reconcile
+  action:
+    - choose:
+        - conditions: >-
+            {{ is_state('input_boolean.battery_buffer_enabled', 'off') or
+               (is_number(states('sensor.battery_state_of_charge')) and
+                states('sensor.battery_state_of_charge') | float >= 50) }}
+          sequence:
+            - service: input_boolean.turn_off
+              target:
+                entity_id: input_boolean.battery_buffer_charge_requested
+        - conditions: >-
+            {{ is_state('input_boolean.battery_buffer_enabled', 'on') and
+               is_number(states('sensor.battery_state_of_charge')) and
+               states('sensor.battery_state_of_charge') | float < 40 }}
+          sequence:
+            - service: input_boolean.turn_on
+              target:
+                entity_id: input_boolean.battery_buffer_charge_requested
+    - choose:
+        - conditions: >-
+            {{ is_state('input_boolean.battery_buffer_force_charging', 'on') and
+               (not is_state('input_boolean.battery_buffer_enabled', 'on') or
+                not is_state('input_boolean.battery_buffer_charge_requested', 'on') or
+                not is_state('binary_sensor.battery_buffer_inputs_safe', 'on') or
+                is_state('binary_sensor.battery_buffer_high_grid_import', 'on')) }}
+          sequence:
+            - service: goodwe.general_mode
+              data:
+                device_id: 9a67c4a265bb27d17b4db897dbe84c6b
+            - service: input_boolean.turn_off
+              target:
+                entity_id: input_boolean.battery_buffer_force_charging
+        - conditions: >-
+            {{ is_state('input_boolean.battery_buffer_enabled', 'on') and
+               is_state('input_boolean.battery_buffer_charge_requested', 'on') and
+               is_state('binary_sensor.battery_buffer_inputs_safe', 'on') and
+               is_state('binary_sensor.battery_buffer_low_grid_import', 'on') and
+               is_state('binary_sensor.battery_buffer_high_grid_import', 'off') and
+               is_state('select.inverter_operation_mode', 'general') and
+               (is_state('input_boolean.battery_buffer_force_charging', 'off') or
+                (is_state('input_boolean.battery_buffer_force_charging', 'on') and
+                 trigger.id | default('') == 'reconcile')) }}
+          sequence:
+            - service: input_boolean.turn_on
+              target:
+                entity_id: input_boolean.battery_buffer_force_charging
+            - service: goodwe.load_battery
+              data:
+                device_id: 9a67c4a265bb27d17b4db897dbe84c6b
+                power: 20
+                soc: 50
+  mode: queued

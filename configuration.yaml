@@ -16,6 +16,15 @@ shell_command:
   renew_certificate: "/home/homeassistant/.homeassistant/renew_certificate.sh"
   git_pull_config: "/usr/bin/git -C /home/homeassistant/.homeassistant pull"
 
+input_boolean:
+  battery_buffer_enabled:
+    name: Battery buffer charging
+    icon: mdi:battery-charging
+  battery_buffer_charge_requested:
+    name: Battery buffer charge requested
+  battery_buffer_force_charging:
+    name: Battery buffer force charging
+
 input_number:
   demand_peak_current_month:
     name: Demand peak current month
@@ -54,6 +63,26 @@ input_number:
     mode: box
 
 input_select:
+  battery_buffer_solar_limit:
+    name: Battery buffer solar limit
+    icon: mdi:solar-power
+    options:
+      - "200"
+      - "0"
+      - "50"
+      - "100"
+      - "150"
+      - "250"
+      - "300"
+      - "400"
+      - "500"
+      - "750"
+      - "1000"
+      - "1500"
+      - "2000"
+      - "3000"
+      - "4000"
+      - "5000"
   ventilation_mode_reason:
     name: Ventilation mode reason
     options:
@@ -115,6 +144,36 @@ http:
 
 template:
   - binary_sensor:
+      - name: "Battery buffer inputs safe"
+        unique_id: battery_buffer_inputs_safe
+        default_entity_id: binary_sensor.battery_buffer_inputs_safe
+        state: >-
+          {% set solar = states('sensor.pv_power') %}
+          {% set grid = states('sensor.on_grid_export_power') %}
+          {% set soc = states('sensor.battery_state_of_charge') %}
+          {% set solar_limit = states('input_select.battery_buffer_solar_limit') %}
+          {{ is_number(solar) and is_number(grid) and is_number(soc) and
+             is_number(solar_limit) and
+             0 <= solar | float < solar_limit | float and 0 <= soc | float <= 100 }}
+
+      - name: "Battery buffer low grid import"
+        unique_id: battery_buffer_low_grid_import
+        default_entity_id: binary_sensor.battery_buffer_low_grid_import
+        state: >-
+          {{ is_number(states('sensor.on_grid_export_power')) and
+             states('sensor.on_grid_export_power') | float > -1000 }}
+        delay_on:
+          minutes: 2
+
+      - name: "Battery buffer high grid import"
+        unique_id: battery_buffer_high_grid_import
+        default_entity_id: binary_sensor.battery_buffer_high_grid_import
+        state: >-
+          {{ is_number(states('sensor.on_grid_export_power')) and
+             states('sensor.on_grid_export_power') | float < -2000 }}
+        delay_on:
+          minutes: 2
+
       - name: "Slim stopcontact auto shutoff"
         unique_id: slim_stopcontact_auto_shutoff
         default_entity_id: binary_sensor.slim_stopcontact_auto_shutoff

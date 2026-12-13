@@ -25,6 +25,24 @@ Home Assistant Energy Dashboard configuration for home energy management with so
 - **Out:** `sensor.battery_out_kwh` - Energy discharged from battery
 - **State:** `sensor.battery_state_of_charge` - Current charge percentage
 
+The dashboard's **Automatic charging** toggle enables grid charging for a
+battery buffer. It requests charging below 40% and clears the request at 50%;
+when first enabled between those levels, it waits until below 40%. With solar
+below the dashboard's selectable **Solar production limit (W)** (200 W by
+default), charging starts after grid import stays below 1,000 W for two
+minutes. It returns the inverter to general mode if import exceeds 2,000 W
+for two minutes, solar reaches the selected limit, the battery reaches 50%,
+the toggle is disabled, or a required power or battery sensor or the limit
+becomes unavailable. A limit of 0 W prevents automatic charging. After an
+import or solar interruption it can resume while the charge request remains.
+
+The GoodWe force-charge power setting is 20%, as in the previous manual
+control; actual charging watts should be checked on the inverter. The
+automation only starts from general mode and tracks its own force-charge
+requests; it does not stop independently started force charging. Its internal
+helpers retain state across Home Assistant restarts so interrupted stop actions
+can be retried.
+
 ### Solar
 - **Production:** `sensor.total_pv_generation` - Total solar generation
 - **Forecast:** Forecast Solar Integration (45° declination, 170° azimuth, 2x arrays)

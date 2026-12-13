@@ -125,6 +125,12 @@ class InverterOperationModeEntity(SelectEntity):
         self._eco_mode_power = current_eco_power
         self._eco_mode_soc = current_eco_soc
 
+    async def async_update(self) -> None:
+        """Refresh the current inverter operation mode."""
+        self._attr_current_option = _MODE_TO_OPTION[
+            await self._inverter.get_operation_mode()
+        ]
+
     async def async_select_option(self, option: str) -> None:
         """Change the selected option."""
         _LOGGER.debug(

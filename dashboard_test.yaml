@@ -28,6 +28,21 @@ views:
           solar: sensor.pv_power
           grid: sensor.on_grid_export_power
       - type: entities
+        title: Battery buffer charging
+        entities:
+          - entity: input_boolean.battery_buffer_enabled
+            name: Automatic charging
+          - entity: input_select.battery_buffer_solar_limit
+            name: Solar production limit (W)
+          - type: simple-entity
+            entity: input_boolean.battery_buffer_force_charging
+            name: Force-charge request
+          - type: simple-entity
+            entity: select.inverter_operation_mode
+            name: Inverter mode
+          - entity: sensor.battery_state_of_charge
+            name: Battery level
+      - type: entities
         title: Slim stopcontact Control
         entities:
           - entity: input_select.slim_stopcontact_control_mode
