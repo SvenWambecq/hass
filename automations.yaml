@@ -225,6 +225,7 @@
   id: battery_buffer_manage_charging
   description: >-
     Force charge in quiet, low-solar periods between 40% and 50% battery SoC.
+    Disable the optimization at 20:00; it can be enabled again from 06:00.
   trigger:
     - platform: state
       entity_id:
@@ -240,10 +241,21 @@
     - platform: event
       event_type: automation_reloaded
       id: reconcile
+    - platform: time
+      at: "20:00:00"
     - platform: time_pattern
       minutes: "/1"
       id: reconcile
   action:
+    - if:
+        - condition: template
+          value_template: >-
+            {{ (now().hour < 6 or now().hour >= 20) and
+               is_state('input_boolean.battery_buffer_enabled', 'on') }}
+      then:
+        - service: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.battery_buffer_enabled
     - choose:
         - conditions: >-
             {{ is_state('input_boolean.battery_buffer_enabled', 'off') or
@@ -276,7 +288,8 @@
               target:
                 entity_id: input_boolean.battery_buffer_force_charging
         - conditions: >-
-            {{ is_state('input_boolean.battery_buffer_enabled', 'on') and
+            {{ 6 <= now().hour < 20 and
+               is_state('input_boolean.battery_buffer_enabled', 'on') and
                is_state('input_boolean.battery_buffer_charge_requested', 'on') and
                is_state('binary_sensor.battery_buffer_inputs_safe', 'on') and
                is_state('binary_sensor.battery_buffer_low_grid_import', 'on') and

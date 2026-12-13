@@ -36,6 +36,11 @@ the toggle is disabled, or a required power or battery sensor or the limit
 becomes unavailable. A limit of 0 W prevents automatic charging. After an
 import or solar interruption it can resume while the charge request remains.
 
+At 20:00 the automation turns the toggle off and stops its forced charging.
+The toggle can only be enabled between 06:00 and 20:00 and must be enabled
+manually each day. Outside those hours, attempts to enable it are reversed.
+The inverter's normal solar charging and battery discharge remain available.
+
 The GoodWe force-charge power setting is 20%, as in the previous manual
 control; actual charging watts should be checked on the inverter. The
 automation only starts from general mode and tracks its own force-charge
