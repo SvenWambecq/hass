@@ -226,7 +226,7 @@ views:
         update_interval: 1h
         yaxis:
           - min: 0
-            max: 5
+            max: "~5"
             decimals: 2 
         apex_config:
           chart:
@@ -246,6 +246,59 @@ views:
                 color: "#FFA500"
               - value: 2.5
                 color: "#f00000"
+          - entity: sensor.current_average_demand
+            name: 12 maanden gemiddelde (schatting)
+            type: line
+            curve: stepline
+            color: "#1976d2"
+            stroke_width: 2
+            float_precision: 2
+            data_generator: |
+              const statisticId = 'sensor.current_average_demand';
+              const result = await hass.callWS({
+                type: 'recorder/statistics_during_period',
+                statistic_ids: [statisticId],
+                start_time: new Date(start.getTime() - 400 * 86400000).toISOString(),
+                end_time: end.toISOString(),
+                period: 'month',
+              });
+              if (!Array.isArray(result[statisticId])) {
+                throw new Error(`Missing monthly statistics for ${statisticId}`);
+              }
+              const formatter = new Intl.DateTimeFormat('en-US', {
+                timeZone: hass.config.time_zone,
+                year: 'numeric',
+                month: 'numeric',
+              });
+              const monthNumber = timestamp => {
+                const parts = formatter.formatToParts(new Date(timestamp));
+                const year = Number(parts.find(part => part.type === 'year').value);
+                const month = Number(parts.find(part => part.type === 'month').value);
+                return year * 12 + month - 1;
+              };
+              const peaks = new Map();
+              for (const row of result[statisticId]) {
+                if (typeof row.max === 'number' && Number.isFinite(row.max)) {
+                  peaks.set(monthNumber(row.start), row);
+                }
+              }
+              const points = [];
+              const first = monthNumber(start);
+              const last = monthNumber(Math.min(end.getTime(), Date.now()));
+              for (let month = first; month <= last; month++) {
+                const values = [];
+                for (let offset = 0; offset < 12; offset++) {
+                  const peak = peaks.get(month - offset);
+                  if (peak) values.push(peak.max);
+                }
+                const timestamp = peaks.get(month)?.start ??
+                  Date.UTC(Math.floor(month / 12), month % 12, 1, 12);
+                const average = values.length
+                  ? Math.max(2.5, values.reduce((sum, value) => sum + value, 0) / values.length)
+                  : null;
+                points.push([timestamp, average]);
+              }
+              return points;
       - type: entities
         title: Battery buffer charging
         entities:

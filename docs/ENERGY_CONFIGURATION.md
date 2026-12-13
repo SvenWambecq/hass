@@ -60,6 +60,17 @@ can be retried.
 - **Slim stopcontact (TP110):** `sensor.slim_stopcontact_huidig_gebruik` - Real-time power (W)
   - Used for load-shifting when grid export > 1500W
 
+## Capacity tariff estimate
+
+The monthly peak chart includes a rolling estimate based on the current
+month's peak so far and the previous 11 calendar months. It averages the
+available monthly peaks and applies a 2.5 kW minimum to the result. If some
+months are missing, it averages the available months; it cannot detect an
+incomplete month's data. The current month's recorded peak may lag until
+statistics are compiled. This is an estimate, not the billed amount in euros;
+compare it with Mijn Fluvius, whose monthly minimum and billing rules may
+differ.
+
 ## Notes
 - All tariff-based sensors needed for proper cost tracking with time-of-use pricing
 - Multiple sensors per flow type maintain accuracy of Dutch/Belgian energy accounting
