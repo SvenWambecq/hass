@@ -289,12 +289,12 @@ views:
                 const values = [];
                 for (let offset = 0; offset < 12; offset++) {
                   const peak = peaks.get(month - offset);
-                  if (peak) values.push(peak.max);
+                  if (peak) values.push(Math.max(2.5, peak.max));
                 }
                 const timestamp = peaks.get(month)?.start ??
                   Date.UTC(Math.floor(month / 12), month % 12, 1, 12);
                 const average = values.length
-                  ? Math.max(2.5, values.reduce((sum, value) => sum + value, 0) / values.length)
+                  ? values.reduce((sum, value) => sum + value, 0) / values.length
                   : null;
                 points.push([timestamp, average]);
               }

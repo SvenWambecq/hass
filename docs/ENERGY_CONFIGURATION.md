@@ -63,13 +63,11 @@ can be retried.
 ## Capacity tariff estimate
 
 The monthly peak chart includes a rolling estimate based on the current
-month's peak so far and the previous 11 calendar months. It averages the
-available monthly peaks and applies a 2.5 kW minimum to the result. If some
-months are missing, it averages the available months; it cannot detect an
-incomplete month's data. The current month's recorded peak may lag until
-statistics are compiled. This is an estimate, not the billed amount in euros;
-compare it with Mijn Fluvius, whose monthly minimum and billing rules may
-differ.
+month's peak so far and the previous 11 calendar months. It applies a 2.5 kW
+minimum to each monthly peak before averaging. If some months are missing, it
+averages the available months; it cannot detect an incomplete month's data.
+The current month's recorded peak may lag until statistics are compiled. This
+is an estimate, not the billed amount in euros; compare it with Mijn Fluvius.
 
 ## Notes
 - All tariff-based sensors needed for proper cost tracking with time-of-use pricing
